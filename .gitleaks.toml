@@ -1,0 +1,17 @@
+# gitleaks configuration: the built-in rules plus the secrets this project has.
+# Run locally with:  gitleaks git . --redact
+
+title = "Credit Copilot Lite"
+
+[extend]
+useDefault = true
+
+# The default rules miss Django keys: they are 50 random characters with no
+# fixed prefix. Flag any SECRET_KEY assignment with a long, random-looking value.
+[[rules]]
+id = "django-secret-key"
+description = "Django SECRET_KEY with a hard-coded value"
+regex = '''(?i)secret_key\s*[:=]\s*["']?([^\s"']{40,})'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["secret_key"]
