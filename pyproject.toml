@@ -17,3 +17,26 @@ dev = [
     "pytest-django>=4.14.0",
     "ruff>=0.17.6",
 ]
+
+# --- Ruff: linter + formatter -------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes: unused imports, undefined names
+    "I",   # isort: import order
+    "B",   # bugbear: likely bugs
+    "UP",  # pyupgrade: modern Python syntax
+    "SIM", # simplify
+    "DJ",  # Django-specific checks
+]
+
+# --- pytest -------------------------------------------------------------------
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
