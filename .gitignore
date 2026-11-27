@@ -1,0 +1,29 @@
+# --- Secrets: never commit real keys or passwords ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# --- Tool caches ---
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Runtime data (recreated by migrate / ingest) ---
+data/*.sqlite3
+data/chroma/
+media/
+staticfiles/
+
+# --- Editors and OS ---
+.idea/
+.vscode/
+.DS_Store
