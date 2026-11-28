@@ -90,6 +90,14 @@ def age_at_maturity(date_of_birth: date, application_date: date, months: int) ->
     return age_on(date_of_birth, add_months(application_date, months))
 
 
+def completed_months_between(start: date, end: date) -> int:
+    """Whole months from start to end (1 Sep 2019 -> 3 Apr 2025 is 67)."""
+    if start > end:
+        raise InvalidApplication("start date must not be after end date")
+    months = (end.year - start.year) * MONTHS_PER_YEAR + end.month - start.month
+    return months - (1 if end.day < start.day else 0)
+
+
 def age_on(date_of_birth: date, on: date) -> int:
     """Completed years between date_of_birth and `on`."""
     had_birthday = (on.month, on.day) >= (date_of_birth.month, date_of_birth.day)
