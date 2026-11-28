@@ -78,8 +78,10 @@ def max_eligible_amount(
 def age_at_maturity(date_of_birth: date, application_date: date, months: int) -> int:
     """Age in completed years on the due date of the final instalment (CP-2).
 
-    The disbursement date is not known when the application is assessed, so
-    the final instalment is taken as `months` after the application date.
+    Assumption: the disbursement date is not known when the application is
+    assessed, so the first instalment is taken as due one month after the
+    application date (PS-5). Instalment k then falls k months after the
+    application, and the final one (k = months) falls `months` after it.
     """
     _require_positive_int("months", months)
     if date_of_birth >= application_date:
