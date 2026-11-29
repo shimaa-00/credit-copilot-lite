@@ -91,11 +91,17 @@ def age_at_maturity(date_of_birth: date, application_date: date, months: int) ->
 
 
 def completed_months_between(start: date, end: date) -> int:
-    """Whole months from start to end (1 Sep 2019 -> 3 Apr 2025 is 67)."""
+    """Whole months from start to end (1 Sep 2019 -> 3 Apr 2025 is 67).
+
+    The largest k with add_months(start, k) <= end, so month ends follow the
+    same rule as add_months: 31 Jan -> 28 Feb counts as one month.
+    """
     if start > end:
         raise InvalidApplication("start date must not be after end date")
     months = (end.year - start.year) * MONTHS_PER_YEAR + end.month - start.month
-    return months - (1 if end.day < start.day else 0)
+    if add_months(start, months) > end:
+        months -= 1
+    return months
 
 
 def age_on(date_of_birth: date, on: date) -> int:
