@@ -14,6 +14,7 @@ from copilot_domain.calculations import (
     add_months,
     age_at_maturity,
     age_on,
+    completed_months_between,
     debt_burden_ratio,
     max_eligible_amount,
     monthly_installment,
@@ -138,6 +139,41 @@ def test_age_counts_the_birthday_on_the_day_itself():
 )
 def test_add_months(start, months, expected):
     assert add_months(start, months) == expected
+
+
+# --- Completed months (employment duration, CP-3.2) ------------------------------
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "expected"),
+    [
+        (date(2019, 9, 1), date(2025, 4, 3), 67),  # APP-001
+        (date(2025, 4, 3), date(2025, 4, 3), 0),  # same day
+        (date(2024, 10, 3), date(2025, 4, 3), 6),  # exactly six months
+        (date(2024, 10, 4), date(2025, 4, 3), 5),  # one day short
+        (date(2025, 1, 15), date(2025, 3, 10), 1),
+        # Month ends: the last day of a short month completes the month.
+        (date(2025, 1, 31), date(2025, 2, 28), 1),
+        (date(2025, 1, 31), date(2025, 2, 27), 0),
+        (date(2024, 1, 31), date(2024, 2, 29), 1),  # leap year
+        (date(2024, 1, 31), date(2024, 2, 28), 0),
+        (date(2024, 8, 31), date(2025, 2, 28), 6),
+        (date(2024, 2, 29), date(2025, 2, 28), 12),  # leap day to one year later
+    ],
+)
+def test_completed_months_between(start, end, expected):
+    assert completed_months_between(start, end) == expected
+
+
+def test_completed_months_rejects_start_after_end():
+    with pytest.raises(InvalidApplication):
+        completed_months_between(date(2025, 4, 4), date(2025, 4, 3))
+
+
+@pytest.mark.parametrize("start", [date(2020, 1, 31), date(2019, 5, 17), date(2024, 2, 29)])
+def test_completed_months_agrees_with_add_months(start):
+    for k in range(0, 80):
+        assert completed_months_between(start, add_months(start, k)) == k
 
 
 # --- Invalid input --------------------------------------------------------------

@@ -168,13 +168,14 @@ def _eligibility_rules(
             f"age {maturity_age} at final instalment; maximum {edition.max_age_at_maturity}",
             cite("CP-3.5"),
         ),
-        # Below the minimum score the system refers, it never declines (CP-6).
+        # The minimum comes from CP-3.6; below it CP-6 says refer, never decline.
         RuleResult(
             "CP-3.6",
             "credit bureau score",
             PASS if score_ok else REFER,
-            f"score {app.bureau_score}; minimum {edition.min_bureau_score}",
-            cite("CP-6"),
+            f"score {app.bureau_score}; minimum {edition.min_bureau_score}"
+            + ("" if score_ok else "; below minimum is referred (CP-6)"),
+            cite("CP-3.6"),
         ),
         RuleResult(
             "CP-6",

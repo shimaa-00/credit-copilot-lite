@@ -90,11 +90,23 @@ def test_app_005_is_referred_for_low_bureau_score(sample_application):
     assert result.approval_required_from == ApproverRole.SENIOR_CREDIT_OFFICER
 
 
-def test_every_rule_result_cites_a_clause(sample_application):
+def test_every_rule_cites_its_own_clause(sample_application):
+    # PM-5 / PM-9: a decision must name the exact clause applied.
     for reference in ("APP-001", "APP-002", "APP-003", "APP-004", "APP-005"):
-        for rule in assess(sample_application(reference)).rule_results:
-            assert " clause " in rule.citation
+        result = assess(sample_application(reference))
+        for rule in result.rule_results:
+            source = "PS-PL-100" if rule.rule_id.startswith("PS-") else result.policy_edition
+            assert rule.citation == f"{source} clause {rule.rule_id}"
             assert rule.detail
+
+
+def test_low_score_detail_explains_the_referral(sample_application):
+    result = assess(sample_application("APP-005"))
+    score_rule = next(r for r in result.rule_results if r.rule_id == "CP-3.6")
+
+    assert score_rule.citation == "CP-2025 clause CP-3.6"
+    assert "580" in score_rule.detail
+    assert "CP-6" in score_rule.detail
 
 
 # --- Edge cases -------------------------------------------------------------------
